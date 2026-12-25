@@ -56,6 +56,17 @@ query and body of the call and the person asking are inside the signed body, so 
 {"event":"call","method":"GET","query":{"week":3},"body":null,"user":{"id":"…","displayName":"Ada Admin"}}
 ```
 
+**Who is asking is not what they may see.** `query` and `body` come from the page: never decide access from an issue
+key or board in them. Since Saman 0.6.0 a call made from a page on an issue or a board also carries `context`, which
+saman adds after checking the person's rights (a person who may not see the place gets an error instead):
+
+```json
+"context":{"issue":{"id":"…","key":"WORK-12"},"project":{"id":"…","key":"WORK"},"can":{"write":true,"admin":false}}
+```
+
+`project` is the board. `issue` needs the scope `read:issue`; a board without an issue needs `read:project`. A page
+that belongs to no place (a `userPages` entry) has no `context`: give out only what belongs to `user.id` there.
+
 `user.email` is only included if the app was granted `read:user`. Redirects are not followed, the answer is cut at
 1 MiB, and an address on an internal network is only reached if the administrator agreed to that for this app.
 
