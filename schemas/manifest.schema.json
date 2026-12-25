@@ -86,12 +86,18 @@
     "compatibility": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["saman"],
+      "oneOf": [{ "required": ["saman"] }, { "required": ["work"] }],
       "properties": {
         "saman": {
           "description": "Semver range of saman versions, comparators separated by spaces and each written without a space inside: `>=0.1.0 <0.3.0`, `^0.2.0`, `0.2.5`. All must hold. A development build of saman satisfies any range.",
           "type": "string",
           "pattern": "^([<>]=?|=|\\^|~)?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?( ([<>]=?|=|\\^|~)?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?){0,5}$",
+          "maxLength": 60
+        },
+        "work": {
+          "description": "Deprecated name of `saman`, in packages signed before the rename. New packages use `saman`.",
+          "deprecated": true,
+          "type": "string",
           "maxLength": 60
         }
       }
