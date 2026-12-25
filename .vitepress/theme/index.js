@@ -1,4 +1,4 @@
 import DefaultTheme from 'vitepress/theme';
-import './work.css';
+import './saman.css';
 
 export default DefaultTheme;
