@@ -61,10 +61,10 @@ key or board in them. Since Saman 0.6.0 a call made from a page on an issue or a
 saman adds after checking the person's rights (a person who may not see the place gets an error instead):
 
 ```json
-"context":{"issue":{"id":"…","key":"WORK-12"},"project":{"id":"…","key":"WORK"},"can":{"write":true,"admin":false}}
+"context":{"issue":{"id":"…","key":"WORK-12"},"workspace":{"id":"…","key":"WORK"},"can":{"write":true,"admin":false}}
 ```
 
-`project` is the board. `issue` needs the scope `read:issue`; a board without an issue needs `read:project`. A page
+`workspace` is the board, as in events (the page's own `project.id` is the id of the project around it). `issue` needs the scope `read:issue`; a board without an issue needs `read:project`. A page
 that belongs to no place (a `userPages` entry) has no `context`: give out only what belongs to `user.id` there.
 
 `user.email` is only included if the app was granted `read:user`. Redirects are not followed, the answer is cut at
