@@ -4,15 +4,15 @@ import { defineConfig } from 'vitepress';
 
 // What apps and tools load from the published site; the schemas' addresses are their `$id`.
 const FILES = ['schemas', 'bridge', 'ui', 'wit'];
-const REPO = 'https://github.com/EversIT/work-extension-sdk';
+const REPO = 'https://github.com/usesaman/extension-sdk';
 
 export default defineConfig({
-  title: 'work SDK',
-  description: 'Build apps for work: manifest, repository, packaging, signing, bridge and UI kit.',
+  title: 'saman SDK',
+  description: 'Build apps for saman: manifest, repository, packaging, signing, bridge and UI kit.',
   lang: 'en',
-  base: '/work-extension-sdk/',
+  base: '/extension-sdk/',
   srcExclude: ['README.md', 'ui/**'],
-  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/work-extension-sdk/logo.svg' }]],
+  head: [['link', { rel: 'icon', type: 'image/svg+xml', href: '/extension-sdk/logo.svg' }]],
   lastUpdated: true,
   markdown: {
     // Placeholders such as {{settings.url}} are part of the format, not Vue expressions.
@@ -29,7 +29,7 @@ export default defineConfig({
     nav: [
       { text: 'Guide', link: '/docs/getting-started' },
       { text: 'UI kit', link: '/docs/ui' },
-      { text: 'Example repository', link: 'https://github.com/EversIT/work-marketplace-example' },
+      { text: 'Example repository', link: 'https://github.com/usesaman/marketplace-example' },
     ],
     sidebar: [
       {

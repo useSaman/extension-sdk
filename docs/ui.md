@@ -1,7 +1,7 @@
 # The UI kit
 
-Pages that look like part of work. The kit is the component styling work itself is built with
-([HeroUI](https://heroui.com) with work's theme) plus small functions that build the elements. No framework and no
+Pages that look like part of saman. The kit is the component styling saman itself is built with
+([HeroUI](https://heroui.com) with saman's theme) plus small functions that build the elements. No framework and no
 build step.
 
 <script setup>
@@ -16,8 +16,8 @@ Copy these files into your package (a package must carry its own code):
 
 ```
 ui/bridge.js      from bridge/bridge.js
-ui/work-ui.js     from ui/work-ui.js
-ui/work-ui.css    from ui/work-ui.css
+ui/saman-ui.js     from ui/saman-ui.js
+ui/saman-ui.css    from ui/saman-ui.css
 ui/LICENSE-*.txt  from ui/ (the licences of what the stylesheet contains)
 ```
 
@@ -27,7 +27,7 @@ ui/LICENSE-*.txt  from ui/ (the licences of what the stylesheet contains)
   <head>
     <meta charset="utf-8" />
     <title>My app</title>
-    <link rel="stylesheet" href="work-ui.css" />
+    <link rel="stylesheet" href="saman-ui.css" />
   </head>
   <body>
     <script type="module" src="page.js"></script>
@@ -37,7 +37,7 @@ ui/LICENSE-*.txt  from ui/ (the licences of what the stylesheet contains)
 
 ```js
 import { connect } from './bridge.js';
-import * as ui from './work-ui.js';
+import * as ui from './saman-ui.js';
 
 const bridge = await connect();
 const context = await ui.mount(bridge); // theme, language, frame height
@@ -84,12 +84,12 @@ All text goes in as text, never as markup.
 The stylesheet has every HeroUI component class (`button button--secondary`, `chip chip--accent chip--soft`,
 `tabs`, `progress-bar` ...), so you can write the markup yourself; see HeroUI's documentation for the structure.
 It has no Tailwind utility classes such as `flex` or `gap-2`: use the `wui-*` helpers or your own stylesheet, with
-work's colour tokens (`var(--accent)`, `var(--muted)`, `var(--border)`, `var(--surface)`, `var(--danger)` ...) so
+saman's colour tokens (`var(--accent)`, `var(--muted)`, `var(--border)`, `var(--surface)`, `var(--danger)` ...) so
 that it follows the theme.
 
-A page built with React can use `@heroui/react` with the same `work-ui.css` and `applyTheme`.
+A page built with React can use `@heroui/react` with the same `saman-ui.css` and `applyTheme`.
 
 ## Keeping it current
 
-`work-ui.css` is built from work's sources: `node scripts/build-ui.mjs ../work`. Copy the new files into your apps
+`saman-ui.css` is built from saman's sources: `node scripts/build-ui.mjs ../work`. Copy the new files into your apps
 and release a new version.

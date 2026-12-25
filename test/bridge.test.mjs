@@ -8,14 +8,14 @@ function setup({ protocol = PROTOCOL, onRequest = () => ({ result: {} }), openCh
   const listeners = new Set();
   const parent = {
     postMessage(msg) {
-      if (msg?.work !== 'load' || !openChannel) return;
+      if (msg?.saman !== 'load' || !openChannel) return;
       const { port1, port2 } = new MessageChannel();
       port1.onmessage = (e) => {
         const m = e.data;
         if (typeof m.id === 'number') port1.postMessage({ id: m.id, ...onRequest(m, port1) });
       };
       queueMicrotask(() => {
-        for (const fn of listeners) fn({ source: parent, data: { work: 'hello', protocol, capabilities: ['storage.get'] }, ports: [port2] });
+        for (const fn of listeners) fn({ source: parent, data: { saman: 'hello', protocol, capabilities: ['storage.get'] }, ports: [port2] });
       });
       parent.port = port1;
     },
@@ -56,7 +56,7 @@ test('delivers host events', async () => {
 test('ignores a hello that does not come from the parent', async () => {
   const { win, listeners } = setup({ openChannel: false });
   const p = connect({ win, timeoutMs: 50 });
-  const forged = { source: {}, data: { work: 'hello', protocol: PROTOCOL }, ports: [new MessageChannel().port2] };
+  const forged = { source: {}, data: { saman: 'hello', protocol: PROTOCOL }, ports: [new MessageChannel().port2] };
   for (const fn of listeners) fn(forged);
   await assert.rejects(p, (e) => e.code === 'timeout');
 });

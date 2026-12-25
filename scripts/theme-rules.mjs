@@ -1,6 +1,6 @@
-// Picks the theme out of work's global stylesheet: the colour tokens (light, dark, status colours and
-// the colour of each of work's apps) and the basic type rules. Everything else in that file styles
-// work's own screens and stays there.
+// Picks the theme out of saman's global stylesheet: the colour tokens (light, dark, status colours and
+// the colour of each of saman's apps) and the basic type rules. Everything else in that file styles
+// saman's own screens and stays there.
 
 const KEEP = /^(:root,\s*\.light\b|\.dark,\s*\[data-theme='dark'\]$|:root\[data-app=|:root\.dark\[data-app=|html$|body$|\.eyebrow$)/;
 

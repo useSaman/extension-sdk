@@ -1,15 +1,15 @@
 # Your first app
 
 The quickest way is to copy the
-[example repository](https://github.com/EversIT/work-marketplace-example). It has three apps: an issue panel, a page
+[example repository](https://github.com/usesaman/marketplace-example). It has three apps: an issue panel, a page
 with every component of the UI kit, and an app with its own server.
 
 ## 1. Get the sources
 
 ```sh
-git clone https://github.com/EversIT/work-extension-sdk.git
-git clone https://github.com/EversIT/work-marketplace-example.git
-cd work-marketplace-example
+git clone https://github.com/usesaman/extension-sdk.git
+git clone https://github.com/usesaman/marketplace-example.git
+cd marketplace-example
 npm install
 ```
 
@@ -26,7 +26,7 @@ A folder in `apps/` with a [`manifest.json`](./manifest.md), an icon and, for pa
 
 ```js
 import { connect } from './bridge.js';
-import * as ui from './work-ui.js';
+import * as ui from './saman-ui.js';
 
 const bridge = await connect();
 const context = await ui.mount(bridge);
@@ -39,9 +39,9 @@ bridge.ready();
 ## 4. Build, publish, install
 
 ```sh
-WORK_EXT_SIGNING_KEY_FILE=../my-repo-key.pem npm run build
+SAMAN_EXT_SIGNING_KEY_FILE=../my-repo-key.pem npm run build
 npm run verify
 ```
 
-[Publish](./repository.md) the folder over `https`, then add the address of `repository.json` in work under
+[Publish](./repository.md) the folder over `https`, then add the address of `repository.json` in saman under
 **Marketplace → Repositories**.

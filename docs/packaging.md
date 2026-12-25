@@ -1,6 +1,6 @@
-# The `.workext` package
+# The `.samanext` package
 
-A `.workext` file is a **gzip-compressed tar archive**. Its name is `<id>-<version>.workext`.
+A `.samanext` file is a **gzip-compressed tar archive**. Its name is `<id>-<version>.samanext`.
 
 ```
 manifest.json            required, at the root
@@ -25,8 +25,8 @@ i18n/en.json, de.json    message files named in manifest.i18n
 
 ```sh
 cd my-app                       # the folder with manifest.json
-tar -czf ../com.example.hello-panel-1.0.0.workext --exclude='.git' --exclude='node_modules' .
-shasum -a 256 ../com.example.hello-panel-1.0.0.workext
+tar -czf ../com.example.hello-panel-1.0.0.samanext --exclude='.git' --exclude='node_modules' .
+shasum -a 256 ../com.example.hello-panel-1.0.0.samanext
 ```
 
 Normally you do not do this: the example repository's `npm run build` packs, hashes, signs and updates

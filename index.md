@@ -1,12 +1,12 @@
 ---
 layout: home
 hero:
-  name: work SDK
-  text: Build apps for work
-  tagline: Panels, pages and integrations in your work instance, published from a repository you control.
+  name: saman SDK
+  text: Build apps for saman
+  tagline: Panels, pages and integrations in your saman instance, published from a repository you control.
   image:
     src: /logo.svg
-    alt: work
+    alt: saman
   actions:
     - theme: brand
       text: Your first app
@@ -16,13 +16,13 @@ hero:
       link: /docs/overview
     - theme: alt
       text: Example repository
-      link: https://github.com/EversIT/work-marketplace-example
+      link: https://github.com/usesaman/marketplace-example
 features:
   - title: Looks like the product
-    details: The UI kit ships work's own component styles and theme, in light and dark. No framework, no build step.
+    details: The UI kit ships saman's own component styles and theme, in light and dark. No framework, no build step.
     link: /docs/ui
   - title: Sandboxed by design
-    details: A page has no token and no network. It asks through the bridge, and work decides on every call.
+    details: A page has no token and no network. It asks through the bridge, and saman decides on every call.
     link: /docs/bridge
   - title: One manifest
     details: Declare panels, pages, events and the scopes you need. People see them before they install.

@@ -1,18 +1,18 @@
-/* What an app's page needs on top of work's look: the frame around it and a few layout helpers. */
+/* What an app's page needs on top of saman's look: the frame around it and a few layout helpers. */
 
-/* Nothing shows until the theme is set (work-ui.js does it), so a dark work never flashes white. */
+/* Nothing shows until the theme is set (saman-ui.js does it), so a dark saman never flashes white. */
 html:not([data-theme]) body {
   visibility: hidden;
 }
 
-/* The page lies on work's surface, inside the panel work draws; a little room for focus rings. */
+/* The page lies on saman's surface, inside the panel saman draws; a little room for focus rings. */
 body {
   margin: 0;
   padding: 0.25rem;
   background: transparent;
 }
 
-/* The same font as work. */
+/* The same font as saman. */
 body,
 button,
 input,
@@ -23,7 +23,7 @@ textarea {
     'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
 }
 
-/* Cards and notes lie on a surface of the same colour: a line sets them apart, as in work. */
+/* Cards and notes lie on a surface of the same colour: a line sets them apart, as in saman. */
 .card,
 .alert {
   border: 1px solid var(--separator);

@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://eversit.github.io/work-extension-sdk/schemas/repository.schema.json",
-  "title": "work extension repository index",
+  "$id": "https://usesaman.github.io/extension-sdk/schemas/repository.schema.json",
+  "title": "saman extension repository index",
   "description": "repository.json at the root of a repository. Schema version 1.",
   "type": "object",
   "additionalProperties": false,
@@ -60,7 +60,7 @@
           "categories": { "type": "array", "maxItems": 5, "items": { "type": "string" } },
           "details": { "description": "A longer description (at most 8000 characters), as `listing.details` of the manifest.", "oneOf": [{ "type": "string" }, { "type": "object", "additionalProperties": { "type": "string" } }] },
           "screenshots": {
-            "description": "Pictures for the marketplace, up to 8. work fetches them itself and shows one only if it is the file with this hash and really a PNG, JPEG or WebP.",
+            "description": "Pictures for the marketplace, up to 8. saman fetches them itself and shows one only if it is the file with this hash and really a PNG, JPEG or WebP.",
             "type": "array",
             "maxItems": 8,
             "items": {
@@ -88,7 +88,7 @@
               "properties": {
                 "version": { "type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$" },
                 "channel": { "enum": ["stable", "beta"], "default": "stable" },
-                "url": { "description": "The .workext file, absolute or relative to the repository.", "type": "string" },
+                "url": { "description": "The .samanext file, absolute or relative to the repository.", "type": "string" },
                 "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
                 "size": { "type": "integer", "minimum": 1, "maximum": 52428800 },
                 "signature": {

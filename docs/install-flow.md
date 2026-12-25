@@ -14,7 +14,7 @@
 3. Check the **signature** with a pinned key of that repository, over the statement in `signing.md`.
 4. Check the hash is not in the `revoked` list of **the repository it comes from**.
 5. Unpack safely (rules in `packaging.md`), validate `manifest.json`, and check that its `id` and `version` equal the
-   index's, and that `compatibility.work` includes this instance.
+   index's, and that `compatibility.saman` includes this instance.
 6. Show the consent dialog: name, source, author, **every scope with its reason**, egress hosts, requested storage
    and settings. Nothing is installed before the administrator agrees.
 7. Store the package, create the installation (secret for HTTP apps, quota for storage), run the `installed` call.

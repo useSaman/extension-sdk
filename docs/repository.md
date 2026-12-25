@@ -5,7 +5,7 @@ A repository is a folder that a web server can hand out:
 ```
 repository.json
 extensions/<id>/icon.svg        (optional, anything the index points to)
-releases/<id>-<version>.workext
+releases/<id>-<version>.samanext
 ```
 
 The URL an administrator adds is the URL of `repository.json` (or of the folder holding it). Every relative URL
@@ -29,7 +29,7 @@ inside the index is resolved against the URL of the index, so a repository can b
       "releases": [
         {
           "version": "1.0.0",
-          "url": "releases/com.example.hello-panel-1.0.0.workext",
+          "url": "releases/com.example.hello-panel-1.0.0.samanext",
           "sha256": "<hex>",
           "size": 1234,
           "signature": { "keyId": "example-2026", "value": "<base64>" },
@@ -64,5 +64,5 @@ inside the index is resolved against the URL of the index, so a repository can b
 2. Validate it against the schema.
 3. Compare its keys with the ones it pinned when the repository was added. A changed key set needs confirmation
    from an administrator; nothing is trusted silently.
-4. Show the apps. Releases that are `yanked`, outside `compatibility.work` or on another channel are hidden.
+4. Show the apps. Releases that are `yanked`, outside `compatibility.saman` or on another channel are hidden.
 5. Apply `revoked`: any installed package whose hash is listed is disabled and the administrators are told.

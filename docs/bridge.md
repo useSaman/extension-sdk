@@ -1,6 +1,6 @@
 # The bridge
 
-How an app's page talks to work. Protocol version **1**. The host side (work's frontend) and the client side
+How an app's page talks to saman. Protocol version **1**. The host side (saman's frontend) and the client side
 (`bridge/bridge.js` in this SDK) implement exactly this document.
 
 A page runs in a frame the app does not control the surroundings of: it has no cookies, no token and no access to
@@ -16,18 +16,18 @@ The host renders a page as
 
 - `sandbox="allow-scripts"` only: no `allow-same-origin` (the page gets an opaque origin), no forms, popups, top
   navigation, downloads or modals.
-- The page is served by work from the package, under the app's own route, with
+- The page is served by saman from the package, under the app's own route, with
   `Content-Security-Policy: sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'`
   and `Access-Control-Allow-Origin: *` (needed so `type="module"` scripts load into an opaque origin). `connect-src
   'none'` means **the page cannot reach the network at all**; it uses the bridge. `script-src 'self'` means **no inline
   scripts**: put code in a file of the package (`<script type="module" src="panel.js">`). `sandbox` keeps the page cut off
-  from work's origin even if someone opens its address in a tab.
+  from saman's origin even if someone opens its address in a tab.
 - The address contains a short-lived signed token instead of a login: a frame navigation carries no bearer token. The
   token proves only "this installation, this package version", not a person and not one file (a page loads its own
-  scripts through the same address), and expires after 10 minutes. work checks on every request that the app is still
+  scripts through the same address), and expires after 10 minutes. saman checks on every request that the app is still
   installed and switched on. Package files are
   not secret.
-- The route is on work's own origin, so the existing `frame-src 'self'` of the shell's CSP is enough. No new origin
+- The route is on saman's own origin, so the existing `frame-src 'self'` of the shell's CSP is enough. No new origin
   is allowed.
 
 ## Connecting
@@ -35,17 +35,17 @@ The host renders a page as
 Frames and `postMessage` alone cannot tell who is who once the origin is opaque, so the connection uses a
 `MessageChannel` that only this frame and the host hold.
 
-1. The page loads and posts `{ "work": "load" }` to `window.parent` (`targetOrigin "*"`: it has no way to name the
+1. The page loads and posts `{ "saman": "load" }` to `window.parent` (`targetOrigin "*"`: it has no way to name the
    host's origin, and the message carries nothing).
 2. The host accepts this only if `event.source` is that frame's `contentWindow`. It creates a new `MessageChannel`,
-   keeps `port1` and sends `{ "work": "hello", "protocol": 1, "capabilities": [...] }` to the frame with `port2`
+   keeps `port1` and sends `{ "saman": "hello", "protocol": 1, "capabilities": [...] }` to the frame with `port2`
    transferred. A later `load` from the same frame gets a **new** channel and closes the old one.
 3. The page takes `event.ports[0]` from a `hello` whose `event.source` is `window.parent`. Everything from here on
    goes over that port; window messages are ignored.
 4. The page sends the notification `ready`. Until then the host shows a loading state; without `ready` after
    10 seconds it shows "this app did not respond".
 
-`capabilities` lists the methods this host supports, so an app can adapt to an older work.
+`capabilities` lists the methods this host supports, so an app can adapt to an older saman.
 If `protocol` is higher than the page understands, it shows an update notice instead of guessing.
 
 ## Messages
@@ -80,7 +80,7 @@ not answered within **30 seconds** fails on the page with `timeout`.
 | `conflict`      | `ifVersion` did not match                                                        |
 | `unsupported`   | The host does not know this method                                               |
 | `unavailable`   | The app's server (HTTP) or module (WASM) did not answer                          |
-| `internal`      | Something broke in work; nothing more is said                                    |
+| `internal`      | Something broke in saman; nothing more is said                                    |
 
 ## Methods
 
@@ -99,7 +99,7 @@ Needs only `ui:contribute`. Fields appear according to the scopes.
   "theme": { "mode": "dark", "accent": "#6e5dc6" },
   "user": { "id": "...", "displayName": "..." },               // e-mail only with read:user
   "issue": { "id": "...", "key": "WORK-12" },                   // title, status, type... only with read:issue
-  "project": { "id": "...", "key": "WORK" },                    // name only with read:project
+  "project": { "id": "...", "key": "SAMAN" },                    // name only with read:project
   "args": {}                                                    // what the opener passed (dialogs, actions)
 }
 ```
@@ -112,7 +112,7 @@ Needs only `ui:contribute`. Fields appear according to the scopes.
 | ------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
 | `ui.resize`   | `{ height }`                                                     | Clamped to 80 to the manifest's `height` maximum (or 1200)        |
 | `ui.toast`    | `{ kind: "info"\|"success"\|"error", message }`                  | At most 200 characters, shown as text, at most 3 per 10 seconds   |
-| `ui.navigate` | `{ to }` with `{type:"issue",key}`, `{type:"project",key}` or `{type:"appPage",pageId}` | Targets inside work only; no URLs |
+| `ui.navigate` | `{ to }` with `{type:"issue",key}`, `{type:"project",key}` or `{type:"appPage",pageId}` | Targets inside saman only; no URLs |
 | `ui.close`    | none                                                             | Closes the dialog an action opened; no effect elsewhere           |
 
 ### `storage.*` (scope `storage:own`)
@@ -134,7 +134,7 @@ change what. Put secrets in an HTTP app's own server, never in storage. `ifVersi
 
 ### `api.request` (scopes as the operation requires)
 
-Calls work's REST API **as the acting person**, with that person's rights, narrowed to the app's scopes.
+Calls saman's REST API **as the acting person**, with that person's rights, narrowed to the app's scopes.
 
 ```jsonc
 { "method": "GET", "path": "/issues/WORK-12", "query": { "expand": "fields" } }
@@ -142,12 +142,12 @@ Calls work's REST API **as the acting person**, with that person's rights, narro
 ```
 
 - `path` is relative to `/api/v1`, no `..`, no scheme or host.
-- An operation is reachable only if it carries `x-work-scope` in the OpenAPI document (`apps/backend/openapi.json`),
+- An operation is reachable only if it carries `x-saman-scope` in the OpenAPI document (`apps/backend/openapi.json`),
   naming the scopes it needs, and the app holds **all** of them. Operations without the annotation, such as
   sign-in, tokens, sessions, MFA, administration, backups and the apps themselves, are never reachable.
-- The result is the real API answer, at most 1 MiB. Errors from work arrive as `{ status: 4xx, body }`, not as bridge
+- The result is the real API answer, at most 1 MiB. Errors from saman arrive as `{ status: 4xx, body }`, not as bridge
   errors; bridge errors are for what the bridge itself refuses.
-- Every call that changes something (anything but a read) is written to the audit log as "app X for person Y". Reads are not logged: a panel that polls would fill the log. Only operations that carry `x-work-scope` in work's API description can be called, with every scope listed there granted; deletes are not offered.
+- Every call that changes something (anything but a read) is written to the audit log as "app X for person Y". Reads are not logged: a panel that polls would fill the log. Only operations that carry `x-saman-scope` in saman's API description can be called, with every scope listed there granted; deletes are not offered.
 
 ### `app.call` (HTTP and WASM apps)
 
@@ -158,7 +158,7 @@ Calls the app's own back end, so a page never needs the network.
 // -> { "status": 201, "body": { ... } }
 ```
 
-- **HTTP:** work sends **one signed POST** to `runtime.http.baseUrl` + `runtime.http.uiPathPrefix` (default `/ui`) +
+- **HTTP:** saman sends **one signed POST** to `runtime.http.baseUrl` + `runtime.http.uiPathPrefix` (default `/ui`) +
   `path`. The `method`, `query` and `body` of the call and the person asking (`user.id`, `user.displayName`, and
   `user.email` only with `read:user`) are inside the signed body, so the server can trust them (see `signing.md`).
   The app may only be reached under that prefix from a page. Whatever the server answers comes back as

@@ -1,15 +1,15 @@
-# Apps that run inside work (`runtime: wasm`)
+# Apps that run inside saman (`runtime: wasm`)
 
-An app of this kind has no server of its own. Its module is run **by work**, for one call at a time, and
+An app of this kind has no server of its own. Its module is run **by saman**, for one call at a time, and
 answers what a page asks through `bridge.app(...)`. Use it for small things that need logic but no state of
 their own and no network; use `runtime: http` when you need a database, a schedule or a server you already have.
 
 ## The module
 
-A WebAssembly **component** (not a plain module) for the interface in `wit/work-app.wit`:
+A WebAssembly **component** (not a plain module) for the interface in `wit/saman-app.wit`:
 
 ```wit
-package work:app@1.0.0;
+package saman:app@1.0.0;
 
 world app {
   export handle: func(request: string) -> string;
@@ -65,9 +65,9 @@ address):
   text). It needs the scope `network:egress`, and the URL's origin (scheme, host **and port**) must be one the administrator
   approved when installing, from `egress` in the manifest: a subdomain or another port is another origin. Only `https`; no
   private addresses (unless the instance's administrator allows them for the whole instance); redirects are **not** followed,
-  you get the 3xx and its `location`. The request and the answer are at most 1 MiB, the time is what is left of the call. work
+  you get the 3xx and its `location`. The request and the answer are at most 1 MiB, the time is what is left of the call. saman
   adds nothing: no work headers, no secret, no session. You cannot set `Host`, `Cookie`, `Content-Length`, proxy or
-  `X-Work-*` headers. For an API key, see "Settings and secrets" below.
+  `X-Saman-*` headers. For an API key, see "Settings and secrets" below.
   Statuses of your own to handle: 403 (not approved, scope missing), 400, 429 (too many calls, 20 per call and 60 a minute
   per app), 502 (the host did not answer, or the answer was too large), 504.
 
@@ -79,10 +79,10 @@ Declare `settings` in the manifest (see `manifest.md`); the administrator fills 
   it is set), or 404. Ask on every call: a change applies at once.
 * **Secrets** (`"secret": true`, type `string`, no `default`) are never handed to the module, not even by `setting`
   (that answers 404, as for a key that does not exist). Use one in a header value of `fetch`:
-  `"headers": {"authorization": "Bearer {{secret.apikey}}"}`. work puts the value in when the request goes out, only after
+  `"headers": {"authorization": "Bearer {{secret.apikey}}"}`. saman puts the value in when the request goes out, only after
   the host has been checked against the approved list. A placeholder in the URL or the body, or one that names no set secret, is
   a 400 and nothing is sent. The secret must be printable ASCII. An app with a secret setting needs an instance with
-  `WORK_ENCRYPTION_KEY`; the install is refused otherwise.
+  `SAMAN_ENCRYPTION_KEY`; the install is refused otherwise.
 * A host that echoes your headers back will show the secret to the module; use hosts you trust with the key.
 
 ## Checked at install
@@ -99,8 +99,8 @@ changed) in a fresh instance and answers `{"status":200}` to say it took it. A 4
 every trap, out-of-time or out-of-fuel is tried again later (30 s, 2 min, 10 min, 1 h, 6 h). An app that fails 30 times in a row is switched
 off and the administrator sees it in the audit log. If the instance is busy the event waits a few seconds and nothing is counted against you.
 
-**Nobody is behind an event.** `api` answers 403 (there is no person to act as), `setting` and `fetch` work. A change sent with `fetch` is
-audited with no actor and `"trigger":"event"`. So a module cannot read more of work than the payload says; for the rest it needs a person's call from a page.
+**Nobody is behind an event.** `api` answers 403 (there is no person to act as), `setting` and `fetch` saman. A change sent with `fetch` is
+audited with no actor and `"trigger":"event"`. So a module cannot read more of saman than the payload says; for the rest it needs a person's call from a page.
 
 ## Endpoints (calls from outside)
 
@@ -108,17 +108,17 @@ Declare `contributes.endpoints` and ask for `network:inbound`. Someone outside (
 `POST /api/v1/apps/<installation>/hooks/<name>`; no connecting is needed. `handle` gets
 `{"event":"hook","endpoint":"<name>","path":"<the path of the endpoint>","method":"POST","query":"…","headers":{…},"body":"…","bodyEncoding":"utf8"}`:
 the body exactly as it came (`base64` if it is not text), and only a fixed list of headers (content type, the usual signature and
-event headers of GitHub, GitLab, Stripe, Slack; never cookies or authorization). work does **not** check who is calling; you do.
+event headers of GitHub, GitLab, Stripe, Slack; never cookies or authorization). saman does **not** check who is calling; you do.
 Answer `{"status":200}`: the sender learns only whether it worked (2xx is 200, a 4xx you answer is passed as it is, anything else, a trap
 or running out of time is 502) and never what you said. If the instance is busy the sender gets a 503 and can come back.
-Nobody is behind the call, so there is no `api`; `setting`, `fetch` and `verify` work.
+Nobody is behind the call, so there is no `api`; `setting`, `fetch` and `verify` saman.
 
 **Checking the sender.** Most senders sign the body with a secret you share with them. Put that secret in a secret setting. Then
 call `verify` with its key, the message that was signed and the signature that was sent:
 `{"secret":"webhooksecret","message":"<body>","signature":"<hex from the header>"}` (take a prefix such as `sha256=` off yourself;
 use `"messageEncoding":"base64"` when `bodyEncoding` is `base64`). It answers `{"status":200,"body":{"valid":true}}` or `false`. You
 never hold the secret, and the check takes the same time wherever it differs. Answer 401 when it is not valid. Schemes that sign more
-than the body (Stripe, Slack: a timestamp and the body joined) work too, as you build the message; check the timestamp yourself.
+than the body (Stripe, Slack: a timestamp and the body joined) saman too, as you build the message; check the timestamp yourself.
 
 ## Lifecycle
 
@@ -134,13 +134,13 @@ List what you want to hear in `runtime.wasm.lifecycle`, any of `installed`, `ena
   (`fetch` with a placeholder for the secret). It is also sent if the app was switched off.
 * Only these three never wait on you: what you answer, a trap, a time-out or a busy instance is written to the audit log and nothing
   else; the switch and the removal happen anyway. Keep it short (your time limit applies).
-* `uninstalled` carries `"deleteData": true|false`: whether the administrator deletes what you keep in work's storage (`storage.*`).
+* `uninstalled` carries `"deleteData": true|false`: whether the administrator deletes what you keep in saman's storage (`storage.*`).
   Nothing is deleted unless it is `true`.
-* Only an administrator's action starts a call, never work switching you off by itself, and a revoked package is not run at all.
-* Nobody is behind the call: `api` answers 403; `setting`, `fetch` and `verify` work. A change sent with `fetch` is audited with no
+* Only an administrator's action starts a call, never saman switching you off by itself, and a revoked package is not run at all.
+* Nobody is behind the call: `api` answers 403; `setting`, `fetch` and `verify` saman. A change sent with `fetch` is audited with no
   actor and `"trigger":"lifecycle"`.
 
 
 ## Secrets that expire
 
-An administrator can give a secret setting a time after which work stops using it. Then a header that names the secret is not sent and `fetch` answers `400 {"error": "this secret has expired"}`; `verify` answers the same error (not `valid: false`). Treat it as a reason to tell the person that the app needs a new key. You never see the value or the time.
+An administrator can give a secret setting a time after which saman stops using it. Then a header that names the secret is not sent and `fetch` answers `400 {"error": "this secret has expired"}`; `verify` answers the same error (not `valid: false`). Treat it as a reason to tell the person that the app needs a new key. You never see the value or the time.

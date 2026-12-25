@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const manifest = JSON.parse(read('schemas/manifest.schema.json'));
 
-// work reads these exact keys (camelCase) and refuses a manifest with any other: a spelling that differs
+// saman reads these exact keys (camelCase) and refuses a manifest with any other: a spelling that differs
 // between the schema and the documents makes a valid-looking manifest fail at install.
 const KEYS = ['memoryMib', 'timeoutMs', 'fuel'];
 
@@ -20,7 +20,7 @@ function limits(node) {
   return undefined;
 }
 
-test('the schema names the wasm limits as work reads them', () => {
+test('the schema names the wasm limits as saman reads them', () => {
   assert.deepEqual(Object.keys(limits(manifest)).sort(), [...KEYS].sort());
 });
 

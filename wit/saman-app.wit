@@ -2,10 +2,10 @@
 //
 // A module is a WebAssembly *component* with one export. Both strings are JSON, so the interface does not
 // have to change when work learns to say more: see docs/wasm.md for the two documents.
-package work:app@1.0.0;
+package saman:app@1.0.0;
 
 world app {
-  /// Asks work's API, as the person who is using the app, within the scopes the administrator granted:
+  /// Asks saman's API, as the person who is using the app, within the scopes the administrator granted:
   /// the same as `bridge.api(...)` is for a page. The request is JSON, `{"method", "path", "query"?, "body"?}`;
   /// the answer is `{"status", "body"}`. A refusal is a status (403 not granted or not offered, 429 too
   /// many calls, 504 out of time), never a trap.
@@ -13,7 +13,7 @@ world app {
 
   /// Sends an HTTP request to a host in the manifest's `egress` list (scope `network:egress`). The request is
   /// JSON, `{"method"?, "url", "headers"?, "body"?, "bodyEncoding"?}` (`bodyEncoding`: `utf8`, the default, or
-  /// `base64`); the answer is `{"status", "headers", "body", "bodyEncoding"}`. Anything work refuses is a status
+  /// `base64`); the answer is `{"status", "headers", "body", "bodyEncoding"}`. Anything saman refuses is a status
   /// (403 not approved, 400 malformed, 429, 502 the host did not answer, 504 out of time), never a trap.
   import fetch: func(request: string) -> string;
 
@@ -24,7 +24,7 @@ world app {
 
   /// Is this the signature the secret setting `secret` makes of `message`? The request is
   /// `{"secret", "message", "signature", "messageEncoding"?: "utf8"|"base64", "signatureEncoding"?: "hex"|"base64"}`;
-  /// the answer is `{"status":200,"body":{"valid":true|false}}`. work computes HMAC-SHA256 and compares in constant
+  /// the answer is `{"status":200,"body":{"valid":true|false}}`. saman computes HMAC-SHA256 and compares in constant
   /// time; the secret never reaches the module. Needs the scope `network:inbound` (403), a secret that is set (400).
   import verify: func(request: string) -> string;
 
@@ -35,6 +35,6 @@ world app {
   ///     the module listed it in `runtime.wasm.lifecycle`. `"uninstalled"` comes while settings and secrets still exist, with `deleteData`.
   ///   - `"hook"`: a call from outside to an endpoint of `contributes.endpoints` (see `docs/wasm.md`). Nobody is behind it.
   /// Answer `{"status": 2xx}` to say an event was taken; a 4xx is not sent again, anything else is tried again.
-  /// Without a person, `api` answers 403; `setting` and `fetch` work as always.
+  /// Without a person, `api` answers 403; `setting` and `fetch` saman as always.
   export handle: func(request: string) -> string;
 }

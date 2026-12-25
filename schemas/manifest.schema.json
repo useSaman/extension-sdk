@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://eversit.github.io/work-extension-sdk/schemas/manifest.schema.json",
-  "title": "work extension manifest",
-  "description": "manifest.json at the root of a .workext package. Schema version 1.",
+  "$id": "https://usesaman.github.io/extension-sdk/schemas/manifest.schema.json",
+  "title": "saman extension manifest",
+  "description": "manifest.json at the root of a .samanext package. Schema version 1.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "id", "name", "version", "description", "author", "license", "compatibility", "runtime"],
@@ -33,7 +33,7 @@
     "source": { "description": "Where the source code lives.", "type": "string", "format": "uri", "pattern": "^https://" },
     "icon": { "description": "Path inside the package; PNG, JPEG or WebP (shown in the marketplace) or SVG (not shown there), at most 2 MiB.", "$ref": "#/definitions/packagePath" },
     "credentials": {
-      "description": "Tokens work gets from a service and renews itself. A module writes the credential's key like a secret in a header of `fetch` and never sees the token. Needs a module and the scope network:egress.",
+      "description": "Tokens saman gets from a service and renews itself. A module writes the credential's key like a secret in a header of `fetch` and never sees the token. Needs a module and the scope network:egress.",
       "type": "array",
       "maxItems": 5,
       "items": {
@@ -86,10 +86,10 @@
     "compatibility": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["work"],
+      "required": ["saman"],
       "properties": {
-        "work": {
-          "description": "Semver range of work versions, comparators separated by spaces and each written without a space inside: `>=0.1.0 <0.3.0`, `^0.2.0`, `0.2.5`. All must hold. A development build of work satisfies any range.",
+        "saman": {
+          "description": "Semver range of saman versions, comparators separated by spaces and each written without a space inside: `>=0.1.0 <0.3.0`, `^0.2.0`, `0.2.5`. All must hold. A development build of saman satisfies any range.",
           "type": "string",
           "pattern": "^([<>]=?|=|\\^|~)?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?( ([<>]=?|=|\\^|~)?[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?){0,5}$",
           "maxLength": 60
@@ -133,13 +133,13 @@
       }
     },
     "egress": {
-      "description": "Hosts the host may call for the app (WASM `http` import). HTTP apps are called by work; they do their own networking. Every call still passes the SSRF guard.",
+      "description": "Hosts the host may call for the app (WASM `http` import). HTTP apps are called by saman; they do their own networking. Every call still passes the SSRF guard.",
       "type": "array",
       "maxItems": 10,
       "items": { "type": "string", "pattern": "^https://[a-z0-9.-]+(:[0-9]+)?$" }
     },
     "contributes": {
-      "description": "Where the app plugs into work.",
+      "description": "Where the app plugs into saman.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -150,7 +150,7 @@
         "userPages": { "description": "Pages in the top-level app switcher.", "type": "array", "maxItems": 3, "items": { "$ref": "#/definitions/page" } },
         "automationActions": { "type": "array", "maxItems": 10, "items": { "$ref": "#/definitions/automationAction" } },
         "endpoints": {
-          "description": "Addresses on work (`POST /api/v1/apps/<installation>/hooks/<name>`, no sign-in) that outside services call and work passes on to the app's server. Needs `runtime.type` `http` or `wasm` (not `ui`) and the scope `network:inbound`.",
+          "description": "Addresses on saman (`POST /api/v1/apps/<installation>/hooks/<name>`, no sign-in) that outside services call and saman passes on to the app's server. Needs `runtime.type` `http` or `wasm` (not `ui`) and the scope `network:inbound`.",
           "type": "array",
           "maxItems": 10,
           "items": {
@@ -245,7 +245,7 @@
       "required": ["baseUrl"],
       "properties": {
         "baseUrl": {
-          "description": "Where work calls the app. `{{settings.key}}` takes it from a `url` setting, for apps the administrator hosts themselves.",
+          "description": "Where saman calls the app. `{{settings.key}}` takes it from a `url` setting, for apps the administrator hosts themselves.",
           "type": "string",
           "pattern": "^(https://|\\{\\{settings\\.[a-zA-Z0-9]+\\}\\})"
         },

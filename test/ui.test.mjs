@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { accentVars, applyTheme } from '../ui/work-ui.js';
+import { accentVars, applyTheme } from '../ui/saman-ui.js';
 import { themeRules } from '../scripts/theme-rules.mjs';
 
-const css = readFileSync(new URL('../ui/work-ui.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../ui/saman-ui.css', import.meta.url), 'utf8');
 
 /** As much of a document as `applyTheme` touches. */
 function fakeDocument() {
@@ -20,7 +20,7 @@ function fakeDocument() {
   return { doc: { documentElement: root }, attrs, style, classes };
 }
 
-test("work's own accents use the tuned tokens, not derived ones", () => {
+test("saman's own accents use the tuned tokens, not derived ones", () => {
   const d = fakeDocument();
   applyTheme({ mode: 'dark', accent: '#4bce97' }, d.doc);
   assert.equal(d.attrs.get('data-theme'), 'dark');
@@ -60,7 +60,7 @@ test('only the theme is taken from a stylesheet', () => {
   assert.doesNotMatch(out, /rich-prose|print|@import/);
 });
 
-test("the stylesheet has the components and work's theme, and loads nothing", () => {
+test("the stylesheet has the components and saman's theme, and loads nothing", () => {
   for (const part of ['.button--primary', '.card__title', '.chip--accent', '--accent: #0c66e4', "data-app='wiki'", '.wui-stack']) {
     assert.ok(css.includes(part), part);
   }

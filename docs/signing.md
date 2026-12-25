@@ -10,7 +10,7 @@ The UTF-8 bytes of this statement, with `\n` line endings and a final newline:
 work-ext-v1
 <id>
 <version>
-<sha256 of the .workext file, lower-case hex>
+<sha256 of the .samanext file, lower-case hex>
 ```
 
 Signing the id and version as well as the hash stops a valid package from being passed off as another app or
@@ -20,9 +20,9 @@ version. The signature goes into the release entry of `repository.json`.
 
 - Create a key **once per repository** and keep the private half in a secret store (for GitHub, a repository or
   environment secret). **Never commit it.** The example repository ignores `*.pem` and reads the key from the
-  environment variable `WORK_EXT_SIGNING_KEY`.
+  environment variable `SAMAN_EXT_SIGNING_KEY`.
 - The public half goes into `keys` in `repository.json`.
-- work has no official repository yet, so no key ships inside it. The key of a repository is pinned by the instance
+- saman has no official repository yet, so no key ships inside it. The key of a repository is pinned by the instance
   when an administrator adds it: the instance shows the key's fingerprint (SHA-256 of the 32 raw bytes, hex,
   grouped in fours) so it can be compared with the one the maintainer publishes elsewhere.
 
@@ -36,20 +36,20 @@ If a key leaks: publish a new key, **re-sign every release you still want to off
 that was tampered with under `revoked`, and tell your users out of band. Instances cannot trust the leaked key any
 longer once an administrator removes the repository or confirms the new set.
 
-## Calls from work to an app (HTTP apps)
+## Calls from saman to an app (HTTP apps)
 
-At install, work creates a random secret for the installation and shows it to the app through the `installed`
-lifecycle call. Every later request from work carries:
+At install, saman creates a random secret for the installation and shows it to the app through the `installed`
+lifecycle call. Every later request from saman carries:
 
-- `X-Work-Install: <installation id>`
-- `X-Work-Timestamp: <unix seconds>`
-- `X-Work-Signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<body>" with the secret>`
+- `X-Saman-Install: <installation id>`
+- `X-Saman-Timestamp: <unix seconds>`
+- `X-Saman-Signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<body>" with the secret>`
 
 The `installed` call carries the secret in its body (`{"event":"installed","installation":…,"secret":…,"workUrl":…}`),
 signed with that secret. An administrator connects the app once its settings are saved; a new server address needs
 connecting again.
 
-When a page calls `bridge.call('app.call', …)`, work sends one **POST** to `baseUrl + uiPathPrefix + path`. The method,
+When a page calls `bridge.call('app.call', …)`, saman sends one **POST** to `baseUrl + uiPathPrefix + path`. The method,
 query and body of the call and the person asking are inside the signed body, so the server can trust who is asking:
 
 ```json
@@ -60,12 +60,12 @@ query and body of the call and the person asking are inside the signed body, so 
 1 MiB, and an address on an internal network is only reached if the administrator agreed to that for this app.
 
 The app rejects timestamps older than five minutes and compares signatures in constant time. The secret is stored
-encrypted by work and never put in a manifest or a repository.
+encrypted by saman and never put in a manifest or a repository.
 
 ## Events
 
 An HTTP app that lists events in `contributes.events` and an `eventsPath` gets each of them as a signed POST to
-`baseUrl + eventsPath` (no `uiPathPrefix`), with the same three headers plus `X-Work-Event: <name>`. It must hold
+`baseUrl + eventsPath` (no `uiPathPrefix`), with the same three headers plus `X-Saman-Event: <name>`. It must hold
 `events:receive` and the scopes for the data: `read:issue` for the issue events, `read:issue` and `read:comment` for
 `comment.created`. The body is small and signed:
 
@@ -85,15 +85,15 @@ says so). `app.installed` and `app.uninstalled` are accepted in a manifest so ol
 
 ## Lifecycle calls
 
-Name a path for any of `installed`, `enabled`, `disabled`, `uninstalled` in `runtime.http.lifecycle` and work sends a signed POST to
+Name a path for any of `installed`, `enabled`, `disabled`, `uninstalled` in `runtime.http.lifecycle` and saman sends a signed POST to
 `baseUrl + path` (no `uiPathPrefix`) when an administrator does that with the app:
 
 ```json
 {"event":"disabled","installation":"…","app":"com.example.app","version":"1.2.0"}
 ```
 
-`uninstalled` also has `"deleteData": true|false`: whether the administrator deletes what the app keeps in work's storage. If your server keeps
-data of its own, do the same. Nothing in your data is deleted by work itself unless that is `true`.
+`uninstalled` also has `"deleteData": true|false`: whether the administrator deletes what the app keeps in saman's storage. If your server keeps
+data of its own, do the same. Nothing in your data is deleted by saman itself unless that is `true`.
 
 `installed` is sent when the administrator connects the app (after saving its settings) and carries the secret and `workUrl`; it has to
 answer 2xx or the app is not connected. The others never wait on you: they are sent once the app is connected, only when the state really
@@ -104,10 +104,10 @@ itself, and never for a package that was revoked.
 ## Calls from outside (endpoints)
 
 An HTTP app with the scope `network:inbound` can list `contributes.endpoints` (`{ "name": "github", "path": "/hooks/github" }`).
-Each gets an address on work, `POST <work>/api/v1/apps/<installation id>/hooks/<name>`, with **no sign-in**, which the
-administrator gives to the outside service. work checks nothing about the caller: it only limits the size (256 KiB), the
+Each gets an address on saman, `POST <saman>/api/v1/apps/<installation id>/hooks/<name>`, with **no sign-in**, which the
+administrator gives to the outside service. saman checks nothing about the caller: it only limits the size (256 KiB), the
 rate (60 per minute and app, 120 per minute and address) and the verb (POST only), then passes the call on to `baseUrl + path` (no
-`uiPathPrefix`), signed as above, with `X-Work-Event: hook`:
+`uiPathPrefix`), signed as above, with `X-Saman-Event: hook`:
 
 ```json
 {"event":"hook","endpoint":"github","method":"POST","query":"a=1","headers":{"x-hub-signature-256":"sha256=…"},
@@ -115,7 +115,7 @@ rate (60 per minute and app, 120 per minute and address) and the verb (POST only
 ```
 
 `body` is the original bytes (as text, or base64 with `"bodyEncoding":"base64"` if they are not text), so the app can
-verify the sender's own signature, which **the app must do**: work's signature only says the call came through work.
+verify the sender's own signature, which **the app must do**: saman's signature only says the call came through saman.
 Only a fixed set of headers is passed on (content type, user agent and the usual webhook signature and event headers);
 never cookies or authorization. The caller gets `{"ok":true}` (200) if the app answered 2xx, the app's status if it
 answered 4xx, and 502 otherwise; what the app says is not passed back. An app that is off, not connected, without the
